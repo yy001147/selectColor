@@ -5,9 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useGradientGenerator } from '@/hooks/useGradientGenerator';
 import { colorPresets } from '@/lib/constants';
-import { colorToParam } from '@/lib/utils';
-import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap } from 'lucide-react';
+import { colorToParam, generateGradientColors } from '@/lib/utils';
+import { ColorWheel } from '@/components/ColorWheel';
+import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap, MousePointer2, Wand2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+type SelectionMode = 'free' | 'recommended';
 
 export default function GradientGenerator() {
   const {
@@ -26,11 +29,24 @@ export default function GradientGenerator() {
   const [newColor, setNewColor] = useState('');
   const [apiLinkCopied, setApiLinkCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
+  
+  // 色轮相关状态
+  const [selectionMode, setSelectionMode] = useState<SelectionMode>('free');
+  const [primaryColor, setPrimaryColor] = useState('#5135FF');
+  const [secondaryColor, setSecondaryColor] = useState('#FF5828');
 
   useEffect(() => {
     setMounted(true);
     generateGradient();
   }, [generateGradient]);
+
+  // 当色轮颜色变化时更新渐变
+  useEffect(() => {
+    if (mounted) {
+      const gradientColors = generateGradientColors(primaryColor, secondaryColor);
+      setColors(gradientColors);
+    }
+  }, [primaryColor, secondaryColor, mounted, setColors]);
 
   const handleColorChange = (index: number, color: string) => {
     const newColors = [...colors];
@@ -54,6 +70,11 @@ export default function GradientGenerator() {
 
   const applyPreset = (preset: typeof colorPresets[0]) => {
     setColors(preset.colors);
+    // 更新色轮颜色为预设的前两个颜色
+    if (preset.colors.length >= 2) {
+      setPrimaryColor(preset.colors[0]);
+      setSecondaryColor(preset.colors[1]);
+    }
   };
 
   const generateApiLink = () => {
@@ -175,6 +196,65 @@ export default function GradientGenerator() {
           {/* Right Column: Controls */}
           <div className="lg:col-span-5 space-y-8">
             
+            {/* Color Wheel Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Palette className="w-5 h-5 text-primary" />
+                  <h2 className="font-display font-semibold text-lg">Color Wheel</h2>
+                </div>
+              </div>
+
+              {/* 模式切换 */}
+              <div className="flex gap-2 p-1 bg-muted rounded-lg">
+                <button
+                  onClick={() => setSelectionMode('free')}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-all",
+                    selectionMode === 'free'
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <MousePointer2 className="w-4 h-4" />
+                  自由选择
+                </button>
+                <button
+                  onClick={() => setSelectionMode('recommended')}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-all",
+                    selectionMode === 'recommended'
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Wand2 className="w-4 h-4" />
+                  推荐搭配
+                </button>
+              </div>
+
+              {/* 色轮组件 */}
+              <div className="flex justify-center py-4">
+                <ColorWheel
+                  primaryColor={primaryColor}
+                  secondaryColor={secondaryColor}
+                  onPrimaryChange={setPrimaryColor}
+                  onSecondaryChange={setSecondaryColor}
+                  mode={selectionMode}
+                  size={260}
+                />
+              </div>
+
+              {/* 模式说明 */}
+              <div className="text-sm text-muted-foreground bg-muted/50 rounded-lg p-3">
+                {selectionMode === 'free' ? (
+                  <p>在色轮上拖动两个颜色点，自由组合您喜欢的色彩搭配。</p>
+                ) : (
+                  <p>选择主色后，系统会基于色彩和谐理论自动推荐最佳搭配色。</p>
+                )}
+              </div>
+            </div>
+
             {/* Dimensions */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-border">
@@ -184,26 +264,34 @@ export default function GradientGenerator() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-muted-foreground">Width</label>
-                  <div className="relative">
+                  <div className="relative group">
                     <Input
                       type="number"
                       value={width}
+                      min={100}
+                      max={2000}
                       onChange={(e) => setWidth(Number(e.target.value))}
-                      className="font-mono"
+                      className="font-mono pr-10 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
-                    <span className="absolute right-3 top-2.5 text-xs text-muted-foreground">px</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-medium select-none">
+                      px
+                    </span>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-muted-foreground">Height</label>
-                  <div className="relative">
+                  <div className="relative group">
                     <Input
                       type="number"
                       value={height}
+                      min={100}
+                      max={2000}
                       onChange={(e) => setHeight(Number(e.target.value))}
-                      className="font-mono"
+                      className="font-mono pr-10 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
-                    <span className="absolute right-3 top-2.5 text-xs text-muted-foreground">px</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-medium select-none">
+                      px
+                    </span>
                   </div>
                 </div>
               </div>
@@ -221,7 +309,7 @@ export default function GradientGenerator() {
                 </span>
               </div>
               
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+              <div className="space-y-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
                 {colors.map((color, index) => (
                   <div key={index} className="flex items-center gap-3 group">
                     <div className="relative flex-shrink-0">
@@ -297,11 +385,9 @@ export default function GradientGenerator() {
                       style={{ background: `linear-gradient(135deg, ${preset.colors.join(', ')})` }}
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
-                    <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/50 to-transparent">
-                      <span className="text-xs font-medium text-white drop-shadow-sm">
-                        {preset.name}
-                      </span>
-                    </div>
+                    <span className="absolute bottom-2 left-2 text-xs font-medium text-white drop-shadow-md">
+                      {preset.name}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -309,6 +395,11 @@ export default function GradientGenerator() {
 
           </div>
         </div>
+
+        {/* Footer */}
+        <footer className="text-center text-sm text-muted-foreground pt-8 border-t border-border">
+          <p>Built with Next.js & Tailwind CSS. Open source on GitHub.</p>
+        </footer>
       </div>
     </div>
   );
