@@ -6,6 +6,10 @@ A powerful Next.js application for creating stunning SVG gradient backgrounds wi
 
 - **Real-time Preview**: See your gradient backgrounds update instantly as you modify colors
 - **Custom Color Palettes**: Add up to 8 colors to create unique gradients
+- **Color Wheel Selection**: Choose colors intuitively on an interactive color wheel
+- **Dual Selection Modes**: 
+  - **Free Mode**: Select any two colors independently
+  - **Recommended Mode**: Pick one color and get harmonious color suggestions (complementary, analogous, split complementary)
 - **Preset Templates**: Choose from professionally designed color combinations
 - **API Integration**: Generate gradients programmatically via REST API
 - **SVG Export**: Download your creations as high-quality SVG files
@@ -67,6 +71,22 @@ GET https://gbg.nuclearrockstone.xyz/api?colors=hex_FF0000&colors=hex_00FF00&wid
 - `width`: Image width in pixels (100-2000)
 - `height`: Image height in pixels (100-2000)
 
+## Testing
+
+To verify the color recommendation algorithms are working correctly, run the test suite:
+
+```bash
+npx tsx test-color-utils.ts
+```
+
+This will test:
+- Hex ↔ HSL color conversion accuracy
+- Complementary color generation
+- Analogous color generation
+- Split complementary color generation
+- Triadic color generation
+- Complete recommended color sets
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
@@ -74,4 +94,4 @@ To learn more about Next.js, take a look at the following resources:
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js), your feedback and contributions are welcome!
