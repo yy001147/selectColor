@@ -8,6 +8,7 @@ import { colorPresets } from '@/lib/constants';
 import { colorToParam } from '@/lib/utils';
 import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import ColorWheel from '@/components/ColorWheel';
 
 export default function GradientGenerator() {
   const {
@@ -209,7 +210,7 @@ export default function GradientGenerator() {
               </div>
             </div>
 
-            {/* Colors */}
+            {/* Color Wheel */}
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <div className="flex items-center gap-2">
@@ -221,35 +222,45 @@ export default function GradientGenerator() {
                 </span>
               </div>
               
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {colors.map((color, index) => (
-                  <div key={index} className="flex items-center gap-3 group">
-                    <div className="relative flex-shrink-0">
-                       <Input
-                        type="color"
-                        value={color}
-                        onChange={(e) => handleColorChange(index, e.target.value)}
-                        className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 hover:border-primary transition-colors"
-                      />
-                    </div>
-                    <Input
-                      type="text"
-                      value={color.toUpperCase()}
-                      onChange={(e) => handleColorChange(index, e.target.value)}
-                      className="font-mono text-sm tracking-wider uppercase"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeColor(index)}
-                      disabled={colors.length <= 1}
-                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+              <ColorWheel 
+                colors={colors}
+                onColorsChange={setColors}
+              />
+              
+              {/* Additional Colors */}
+              {colors.length > 2 && (
+                <div className="pt-4 border-t border-border">
+                  <h4 className="text-sm font-medium text-muted-foreground mb-3">Additional Colors</h4>
+                  <div className="space-y-3">
+                    {colors.slice(2).map((color, index) => (
+                      <div key={index + 2} className="flex items-center gap-3 group">
+                        <div className="relative flex-shrink-0">
+                           <Input
+                            type="color"
+                            value={color}
+                            onChange={(e) => handleColorChange(index + 2, e.target.value)}
+                            className="w-10 h-10 p-0.5 rounded-lg cursor-pointer border-2 hover:border-primary transition-colors"
+                          />
+                        </div>
+                        <Input
+                          type="text"
+                          value={color.toUpperCase()}
+                          onChange={(e) => handleColorChange(index + 2, e.target.value)}
+                          className="font-mono text-sm tracking-wider uppercase flex-1"
+                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeColor(index + 2)}
+                          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
 
                {colors.length < 8 && (
                 <div className="flex items-center gap-3 pt-2">
@@ -258,7 +269,7 @@ export default function GradientGenerator() {
                         type="color"
                         value={newColor || '#000000'}
                         onChange={(e) => setNewColor(e.target.value)}
-                         className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 border-dashed border-muted-foreground/30 hover:border-primary transition-colors"
+                         className="w-10 h-10 p-0.5 rounded-lg cursor-pointer border-2 border-dashed border-muted-foreground/30 hover:border-primary transition-colors"
                       />
                    </div>
                    <Input
@@ -266,7 +277,7 @@ export default function GradientGenerator() {
                       placeholder="#000000"
                       value={newColor.toUpperCase()}
                       onChange={(e) => setNewColor(e.target.value)}
-                      className="font-mono text-sm tracking-wider uppercase"
+                      className="font-mono text-sm tracking-wider uppercase flex-1"
                     />
                    <Button 
                     onClick={addColor}
